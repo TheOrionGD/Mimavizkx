@@ -1,0 +1,6 @@
+{
+  "name": "Vis Mimematum",
+  "description": "Vis Mimematum - Advanced AI Meme Engine & Viral Social Media Suite with Vision Analysis, Aesthetic Color & Font Matcher, Robot Templates, and HD Export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
