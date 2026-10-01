@@ -82,5 +82,6 @@ export interface SavedMeme {
   title: string;
   dataUrl: string;
   createdAt: number;
+  templateUrl?: string;
 }
 

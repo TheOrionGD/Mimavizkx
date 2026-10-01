@@ -1,27 +1,31 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { SpatialCanvas } from './components/SpatialCanvas';
+import { PageViewType } from './components/CinematicParticleCanvas';
+import { Navbar } from './components/Navbar';
+import { MobileBottomNav } from './components/MobileBottomNav';
+import { SplashScreen } from './components/SplashScreen';
+import { OnboardingScreen } from './components/OnboardingScreen';
+import { HomePage } from './components/HomePage';
+import { MagicVisionPage } from './components/MagicVisionPage';
+import { ProfilePage } from './components/ProfilePage';
 import { MemeCanvas, MemeCanvasRef } from './components/MemeCanvas';
 import { MemeEditorControls } from './components/MemeEditorControls';
 import { TemplateGallery } from './components/TemplateGallery';
-import { SavedMemesLibrary } from './components/SavedMemesLibrary';
 import { MagicCaptionModal } from './components/MagicCaptionModal';
 import { AiImageModal } from './components/AiImageModal';
 import { SettingsModal } from './components/SettingsModal';
 import { FloatingSettingsButton } from './components/FloatingSettingsButton';
 import { POPULAR_TEMPLATES } from './data/templates';
 import { CustomTextNode, StickerNode, FilterPreset, AspectRatio, SavedMeme, MemeTemplate } from './types';
-import { Sparkles, Image as ImageIcon, Flame, Settings } from 'lucide-react';
+import { Sparkles, CheckCircle2 } from 'lucide-react';
+import { hideNativeSplashScreen, syncNativeStatusBar, triggerNativeHaptic, shareNativeMeme } from './utils/nativeMobile';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'editor' | 'gallery' | 'library'>('editor');
+  // Page Navigation State ('splash' | 'onboarding' | 'home' | 'editor' | 'magic' | 'gallery' | 'profile')
+  const [pageView, setPageView] = useState<PageViewType>('splash');
 
-  // Theme state ('dark' | 'light')
-  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
-    try {
-      return (localStorage.getItem('vis_mimematum_theme') as 'dark' | 'light') || 'dark';
-    } catch {
-      return 'dark';
-    }
-  });
+  // Pure Dark Theme State
+  const [theme, setTheme] = useState<'dark'>('dark');
 
   // Selected Meme Base Image & Text
   const defaultTemplate = POPULAR_TEMPLATES[0];
@@ -60,19 +64,17 @@ export default function App() {
 
   const canvasRef = useRef<MemeCanvasRef | null>(null);
 
-  // Sync theme with localStorage and root HTML element
+  // Hide native mobile splash screen on mount
   useEffect(() => {
-    try {
-      localStorage.setItem('vis_mimematum_theme', theme);
-    } catch (e) {
-      console.error(e);
-    }
-    if (theme === 'light') {
-      document.documentElement.classList.add('light');
-    } else {
-      document.documentElement.classList.remove('light');
-    }
-  }, [theme]);
+    hideNativeSplashScreen();
+  }, []);
+
+  // Sync theme with root HTML element and native status bar
+  useEffect(() => {
+    document.documentElement.classList.remove('light');
+    document.documentElement.classList.add('dark');
+    syncNativeStatusBar('dark');
+  }, []);
 
   // Load saved memes from localStorage
   useEffect(() => {
@@ -96,204 +98,188 @@ export default function App() {
     setImageUrl(template.url);
     if (template.defaultTop) setTopText(template.defaultTop);
     if (template.defaultBottom) setBottomText(template.defaultBottom);
-    setActiveTab('editor');
+    setPageView('editor');
     triggerToast(`Loaded "${template.name}" into Studio!`);
   };
 
-  // Upload custom image
-  const handleUploadImage = (dataUrl: string) => {
+  // Upload custom background image
+  const handleUploadCustomImage = (dataUrl: string) => {
     setImageUrl(dataUrl);
-    setActiveTab('editor');
-    triggerToast('Custom image loaded successfully!');
+    setPageView('editor');
+    triggerToast('Custom image loaded into Studio!');
   };
 
-  // Magic Caption Apply Callback
-  const handleApplyMagicCaption = (newTop: string, newBottom: string) => {
-    setTopText(newTop);
-    setBottomText(newBottom);
-    setActiveTab('editor');
-    triggerToast('✨ Magic Captions applied!');
-  };
-
-  // Export as PNG Download
+  // Download exported canvas image
   const handleDownload = () => {
     if (!canvasRef.current) return;
     const dataUrl = canvasRef.current.exportImage('image/png');
-    if (!dataUrl) return;
-
     const link = document.createElement('a');
-    link.download = `MemeMagic-${Date.now()}.png`;
+    link.download = `VisMimematum-Meme-${Date.now()}.png`;
     link.href = dataUrl;
     link.click();
-    triggerToast('📥 Meme downloaded as HD PNG!');
+    triggerToast('Meme exported and downloaded successfully!');
   };
 
-  // Copy to Clipboard
+  // Copy exported canvas image to clipboard
   const handleCopyClipboard = async () => {
     if (!canvasRef.current) return;
-    const dataUrl = canvasRef.current.exportImage('image/png');
-    if (!dataUrl) return;
-
     try {
+      const dataUrl = canvasRef.current.exportImage('image/png');
       const response = await fetch(dataUrl);
       const blob = await response.blob();
       await navigator.clipboard.write([
-        new ClipboardItem({ 'image/png': blob })
+        new ClipboardItem({ [blob.type]: blob }),
       ]);
-      triggerToast('📋 Image copied to clipboard!');
+      triggerToast('Meme image copied to clipboard!');
     } catch (err) {
-      console.error('Clipboard copy error:', err);
-      triggerToast('Failed to copy image directly to clipboard.');
+      console.error('Failed to copy to clipboard:', err);
+      triggerToast('Copy failed. Use download button instead.');
     }
   };
 
-  // Save to Local Library
+  // Save meme to local storage library
   const handleSaveMeme = () => {
     if (!canvasRef.current) return;
     const dataUrl = canvasRef.current.exportImage('image/png');
-    if (!dataUrl) return;
-
-    const newSaved: SavedMeme = {
-      id: `meme-${Date.now()}`,
-      title: topText ? topText.slice(0, 24) : 'Custom Meme',
+    const newMeme: SavedMeme = {
+      id: `meme_${Date.now()}`,
       dataUrl,
+      title: topText.slice(0, 24) || 'Custom Meme',
       createdAt: Date.now(),
+      templateUrl: imageUrl,
     };
-
-    const updated = [newSaved, ...savedMemes];
+    const updated = [newMeme, ...savedMemes];
     setSavedMemes(updated);
     try {
       localStorage.setItem('meme_magic_saved_memes', JSON.stringify(updated));
-      triggerToast('💾 Saved to local library!');
     } catch (e) {
-      console.error('Save error:', e);
+      console.error('Failed to save to localStorage:', e);
     }
+    triggerToast('Meme saved to Creator Library!');
   };
 
-  const handleDeleteMeme = (id: string) => {
+  // Delete saved meme
+  const handleDeleteSavedMeme = (id: string) => {
     const updated = savedMemes.filter((m) => m.id !== id);
     setSavedMemes(updated);
     try {
       localStorage.setItem('meme_magic_saved_memes', JSON.stringify(updated));
-      triggerToast('Deleted from library.');
     } catch (e) {
-      console.error('Delete error:', e);
+      console.error(e);
     }
+    triggerToast('Meme removed from Library.');
   };
 
-  const handleReset = () => {
-    setTopText('');
-    setBottomText('');
-    setCustomTextNodes([]);
-    setStickers([]);
+  // Reset editor settings to default
+  const handleResetEditor = () => {
+    setTopText('NEW AI MEME GENERATOR');
+    setBottomText('ME STILL USING PAINT IN 2026');
+    setFontSize(42);
+    setTextColor('#ffffff');
+    setStrokeColor('#000000');
+    setStrokeWidth(6);
+    setFontFamily('Impact, sans-serif');
+    setIsUppercase(true);
     setFilterPreset('none');
     setAspectRatio('original');
-    triggerToast('Editor reset.');
+    setCustomTextNodes([]);
+    setStickers([]);
+    setSelectedElementId(null);
+    triggerToast('Studio editor reset to default state.');
   };
 
+  // Apply Magic Vision AI generated captions
+  const handleApplyMagicCaptions = (top: string, bottom: string) => {
+    setTopText(top);
+    setBottomText(bottom);
+    setIsMagicModalOpen(false);
+    triggerToast('Magic Vision AI captions applied to canvas!');
+  };
+
+  // Position update helpers for text overlay nodes and stickers
   const handleUpdateTextNodePosition = (id: string, x: number, y: number) => {
     setCustomTextNodes((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, x, y } : t))
+      prev.map((node) => (node.id === id ? { ...node, x, y } : node))
     );
   };
 
   const handleUpdateStickerPosition = (id: string, x: number, y: number) => {
     setStickers((prev) =>
-      prev.map((s) => (s.id === id ? { ...s, x, y } : s))
+      prev.map((st) => (st.id === id ? { ...st, x, y } : st))
     );
   };
 
-  const isDark = theme === 'dark';
+  const showNav = pageView !== 'splash' && pageView !== 'onboarding';
 
   return (
-    <div
-      id="meme-magic-app"
-      className={`min-h-screen flex flex-col font-sans transition-colors duration-200 overflow-x-hidden ${
-        isDark
-          ? 'bg-[#121212] text-[#E0E0E0] selection:bg-[#4C9A2A] selection:text-stone-950'
-          : 'bg-slate-100 text-slate-800 selection:bg-[#4C9A2A] selection:text-white'
-      }`}
+    <SpatialCanvas
+      pageView={pageView}
+      theme={theme}
+      setTheme={setTheme}
+      onNavigateProfile={() => setPageView('profile')}
+      onNavigateHome={() => setPageView('home')}
     >
-      {/* Main Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 space-y-4 sm:space-y-6">
-        
-        {/* Toast Notification Popup */}
-        {toastMessage && (
-          <div className="fixed top-4 left-4 right-4 sm:left-auto sm:right-6 z-50 glass-panel border border-[#FFD700]/50 text-[#FFD700] font-bold text-xs px-4 py-2.5 rounded-xl shadow-2xl flex items-center justify-center sm:justify-start gap-2 animate-in fade-in slide-in-from-top-4 duration-200 max-w-sm mx-auto sm:mx-0">
-            <Sparkles className="w-4 h-4 text-[#FFD700] fill-[#FFD700] shrink-0" />
-            <span className="truncate">{toastMessage}</span>
-          </div>
+      {/* Show Navbar on all views except Splash and Onboarding */}
+      {showNav && (
+        <Navbar
+          activeTab={pageView}
+          setActiveTab={(tab) => setPageView(tab)}
+          onOpenMagicCaption={() => setIsMagicModalOpen(true)}
+          onOpenAiGen={() => setIsAiGenModalOpen(true)}
+        />
+      )}
+
+      {/* Toast Feedback Notification Banner */}
+      {toastMessage && (
+        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#4C9A2A] text-stone-[#111111] font-black text-xs shadow-2xl animate-bounce border border-emerald-300">
+          <CheckCircle2 className="w-4 h-4 fill-stone-950 text-[#4C9A2A]" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
+      {/* PAGE VIEW ROUTING WITH MOBILE SAFE BOTTOM PADDING */}
+      <main className={`w-full ${showNav ? 'pb-24 md:pb-8' : ''}`}>
+        {pageView === 'splash' && (
+          <SplashScreen
+            onEnter={() => setPageView('home')}
+            onStartOnboarding={() => setPageView('onboarding')}
+          />
         )}
 
-        {/* TAB 1: STUDIO EDITOR */}
-        {activeTab === 'editor' && (
-          <div className="space-y-4 sm:space-y-6">
-            
-            {/* Studio Hero Banner with App Icon */}
-            <div className="glass-panel rounded-2xl p-3.5 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 shadow-xl">
-              <div className="flex items-center gap-3 min-w-0 w-full sm:w-auto">
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-tr from-[#4C9A2A] via-[#FFD700] to-[#9B30FF] p-0.5 shadow-md shadow-[#4C9A2A]/20 overflow-hidden shrink-0">
-                  <img
-                    src="/src/assets/images/vis_mimematum_logo_1785508043257.jpg"
-                    alt="Vis Mimematum Logo"
-                    className="w-full h-full object-cover rounded-[10px]"
-                  />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                    <h1 className={`text-sm sm:text-lg font-black truncate ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                      Vis Mimematum • AI Meme Studio
-                    </h1>
-                    <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#4C9A2A]/20 text-[#4C9A2A] border border-[#4C9A2A]/40 shrink-0">
-                      PRO ENGINE
-                    </span>
-                  </div>
-                  <p className={`text-[11px] sm:text-xs truncate ${isDark ? 'text-stone-400' : 'text-slate-500'}`}>
-                    Drag canvas elements • Click icon for theme & settings
-                  </p>
-                </div>
-              </div>
+        {pageView === 'onboarding' && (
+          <OnboardingScreen
+            onComplete={() => setPageView('home')}
+            onSkip={() => setPageView('home')}
+          />
+        )}
 
-              <div className="flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto overflow-x-auto no-scrollbar pb-0.5 sm:pb-0 shrink-0">
-                <button
-                  onClick={() => setIsMagicModalOpen(true)}
-                  className="px-3 sm:px-4 py-2 rounded-xl text-xs font-black bg-gradient-to-r from-[#4C9A2A] via-[#FFD700] to-[#9B30FF] text-stone-950 shadow-md shadow-[#4C9A2A]/20 flex items-center gap-1.5 hover:scale-105 transition-transform shrink-0 whitespace-nowrap"
-                >
-                  <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-stone-950 text-stone-950 shrink-0" />
-                  <span>Magic Vision AI</span>
-                </button>
+        {pageView === 'home' && (
+          <HomePage
+            onNavigateEditor={() => setPageView('editor')}
+            onNavigateTemplates={() => setPageView('gallery')}
+            onNavigateMagic={() => setPageView('magic')}
+            onNavigateProfile={() => setPageView('profile')}
+            onSelectTemplate={handleSelectTemplate}
+            savedMemes={savedMemes}
+          />
+        )}
 
-                <button
-                  onClick={() => setActiveTab('gallery')}
-                  className={`px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-colors shrink-0 whitespace-nowrap ${
-                    isDark
-                      ? 'bg-stone-900/90 hover:bg-stone-800 text-stone-200 border-stone-800'
-                      : 'bg-white hover:bg-slate-100 text-slate-800 border-slate-300'
-                  }`}
-                >
-                  <ImageIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#FFD700] shrink-0" />
-                  <span>Templates</span>
-                </button>
-
-                <button
-                  onClick={() => setIsSettingsOpen(true)}
-                  className={`px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-colors shrink-0 whitespace-nowrap ${
-                    isDark
-                      ? 'bg-stone-900/90 hover:bg-stone-800 text-stone-200 border-stone-800'
-                      : 'bg-white hover:bg-slate-100 text-slate-800 border-slate-300'
-                  }`}
-                >
-                  <Settings className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#4C9A2A] shrink-0" />
-                  <span>Settings</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Editor Two-Column Layout */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {pageView === 'editor' && (
+          <div id="meme-studio-workspace" className="max-w-7xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
               
-              {/* Left Column: Live Meme Canvas */}
-              <div className="lg:col-span-7 flex flex-col gap-4">
+              {/* Left Column: Meme Canvas Preview */}
+              <div className="lg:col-span-6 xl:col-span-7 space-y-2.5 lg:sticky lg:top-20">
+                <div className="flex items-center justify-between px-1">
+                  <h2 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-stone-400 flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-[#4C9A2A]" />
+                    <span>Live Studio Canvas</span>
+                  </h2>
+                  <span className="text-[10px] font-bold text-slate-500 dark:text-stone-400">
+                    Touch elements to drag & position
+                  </span>
+                </div>
+
                 <MemeCanvas
                   ref={canvasRef}
                   imageUrl={imageUrl}
@@ -317,11 +303,11 @@ export default function App() {
                 />
               </div>
 
-              {/* Right Column: Meme Editor Controls */}
-              <div className="lg:col-span-5">
+              {/* Right Column: Meme Editor Control Panels */}
+              <div className="lg:col-span-6 xl:col-span-5">
                 <MemeEditorControls
                   imageUrl={imageUrl}
-                  getExportedImage={() => canvasRef.current?.exportImage('image/png') || imageUrl}
+                  getExportedImage={() => canvasRef.current?.exportImage('image/png') || ''}
                   topText={topText}
                   setTopText={setTopText}
                   bottomText={bottomText}
@@ -352,79 +338,101 @@ export default function App() {
                   onDownload={handleDownload}
                   onCopyClipboard={handleCopyClipboard}
                   onSaveMeme={handleSaveMeme}
-                  onReset={handleReset}
+                  onReset={handleResetEditor}
                   selectedElementId={selectedElementId}
                 />
               </div>
-
             </div>
           </div>
         )}
 
-        {/* TAB 2: TEMPLATE GALLERY */}
-        {activeTab === 'gallery' && (
-          <TemplateGallery
-            onSelectTemplate={handleSelectTemplate}
-            onUploadImage={handleUploadImage}
-            onOpenAiGen={() => setIsAiGenModalOpen(true)}
+        {pageView === 'gallery' && (
+          <div className="max-w-7xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
+            <TemplateGallery
+              onSelectTemplate={handleSelectTemplate}
+              onUploadImage={handleUploadCustomImage}
+              onOpenAiGen={() => setIsAiGenModalOpen(true)}
+            />
+          </div>
+        )}
+
+        {pageView === 'magic' && (
+          <MagicVisionPage
+            onApplyCaptions={handleApplyMagicCaptions}
+            onNavigateStudio={() => setPageView('editor')}
           />
         )}
 
-        {/* TAB 3: SAVED MEMES LIBRARY */}
-        {activeTab === 'library' && (
-          <SavedMemesLibrary
+        {pageView === 'profile' && (
+          <ProfilePage
             savedMemes={savedMemes}
-            onDeleteMeme={handleDeleteMeme}
+            onDeleteMeme={handleDeleteSavedMeme}
             onLoadMeme={(dataUrl) => {
               setImageUrl(dataUrl);
-              setActiveTab('editor');
-              triggerToast('Loaded meme into editor!');
+              setPageView('editor');
+              triggerToast('Loaded meme into Studio Editor!');
             }}
-            onGoToStudio={() => setActiveTab('editor')}
+            onGoToStudio={() => setPageView('editor')}
+            onOpenSettings={() => setIsSettingsOpen(true)}
           />
         )}
-
       </main>
 
-      {/* Floating Settings Action Icon Button */}
-      <FloatingSettingsButton
-        onClick={() => setIsSettingsOpen(true)}
-        theme={theme}
+      {/* Native Mobile Bottom Bar (Hidden on desktop md:) */}
+      {showNav && (
+        <MobileBottomNav
+          activeTab={pageView}
+          setActiveTab={(tab) => setPageView(tab)}
+        />
+      )}
+
+      {/* Floating Quick Settings Button (Desktop & Tablet) */}
+      {showNav && (
+        <div className="hidden sm:block">
+          <FloatingSettingsButton
+            onClick={() => setIsSettingsOpen(true)}
+            theme={theme}
+          />
+        </div>
+      )}
+
+      {/* MODAL POPUPS */}
+      <MagicCaptionModal
+        isOpen={isMagicModalOpen}
+        onClose={() => setIsMagicModalOpen(false)}
+        onApplyCaptions={handleApplyMagicCaptions}
+        imageUrl={imageUrl}
       />
 
-      {/* Settings & App Hub Dialog Modal */}
+      <AiImageModal
+        isOpen={isAiGenModalOpen}
+        onClose={() => setIsAiGenModalOpen(false)}
+        onSelectGeneratedImage={(genUrl) => {
+          setImageUrl(genUrl);
+          setIsAiGenModalOpen(false);
+          setPageView('editor');
+          triggerToast('AI generated background image loaded!');
+        }}
+      />
+
       <SettingsModal
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
         theme={theme}
         setTheme={setTheme}
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        onOpenMagicCaption={() => setIsMagicModalOpen(true)}
-        onOpenAiGen={() => setIsAiGenModalOpen(true)}
-        showWatermark={showWatermark}
-        setShowWatermark={setShowWatermark}
-      />
-
-      {/* Magic Caption Modal */}
-      <MagicCaptionModal
-        isOpen={isMagicModalOpen}
-        onClose={() => setIsMagicModalOpen(false)}
-        imageUrl={imageUrl}
-        onApplyCaption={handleApplyMagicCaption}
-      />
-
-      {/* AI Image Generation Modal */}
-      <AiImageModal
-        isOpen={isAiGenModalOpen}
-        onClose={() => setIsAiGenModalOpen(false)}
-        onSelectImage={(newUrl) => {
-          setImageUrl(newUrl);
-          setActiveTab('editor');
-          triggerToast('✨ AI Background loaded into Studio!');
+        savedMemes={savedMemes}
+        onDeleteMeme={handleDeleteSavedMeme}
+        onLoadMeme={(dataUrl) => {
+          setImageUrl(dataUrl);
+          setIsSettingsOpen(false);
+          setPageView('editor');
+          triggerToast('Loaded saved meme into Studio!');
+        }}
+        onGoToStudio={() => {
+          setIsSettingsOpen(false);
+          setPageView('editor');
         }}
       />
-    </div>
+    </SpatialCanvas>
   );
 }
-

@@ -38,6 +38,7 @@ import {
   YoutubeIcon,
   XIcon,
 } from './SocialIcons';
+import { shareNativeMeme, triggerNativeHaptic } from '../utils/nativeMobile';
 
 const SOCIAL_PLATFORMS = [
   {
@@ -217,9 +218,20 @@ export const MemeEditorControls: React.FC<MemeEditorControlsProps> = ({
   };
 
   const handleSave = () => {
+    triggerNativeHaptic('selection');
     onSaveMeme();
     setSavedToast(true);
     setTimeout(() => setSavedToast(false), 2000);
+  };
+
+  const handleNativeShare = async () => {
+    triggerNativeHaptic('medium');
+    const imageToShare = getExportedImage ? getExportedImage() : imageUrl;
+    await shareNativeMeme(
+      'Vis Mimematum Meme',
+      `Check out this meme: "${topText} ${bottomText}"`,
+      imageToShare
+    );
   };
 
   const handleCopyCaptionText = (text: string, index: number) => {
@@ -234,38 +246,30 @@ export const MemeEditorControls: React.FC<MemeEditorControlsProps> = ({
     setAnalysisError(null);
 
     try {
-      // Use exported canvas image or fall back to template image URL
-      const currentImage = getExportedImage ? getExportedImage() : imageUrl;
+      const { generateClientSocialAnalysis, imageUrlToBase64 } = await import('../services/clientAiEngine');
 
-      const res = await fetch('/api/social-captions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          image: currentImage,
-          context: `Top text: "${topText}", Bottom text: "${bottomText}"`,
-        }),
-      });
+      // Try to pass the actual image to Gemini for real image-aware analysis
+      let imageBase64: string | undefined;
+      let imageMimeType: string | undefined;
 
-      const data = await res.json();
-
-      if (!res.ok && data.isLimitReached) {
-        setAnalysisResult(data);
-        setGenerationsLeft(0);
-        setAnalysisError(data.error || 'Generation limit reached (3/3 max).');
-        return;
+      if (imageUrl) {
+        try {
+          const imgData = await imageUrlToBase64(imageUrl);
+          imageBase64 = imgData.base64;
+          imageMimeType = imgData.mimeType;
+        } catch {
+          console.warn('Could not convert image to base64, analyzing text only');
+        }
       }
 
-      if (data.error && !data.captions) {
-        throw new Error(data.error);
-      }
-
+      const data = await generateClientSocialAnalysis(topText, bottomText, imageBase64, imageMimeType);
       setAnalysisResult(data);
-      if (typeof data.generationsLeft === 'number') {
+      if (data.generationsLeft !== undefined) {
         setGenerationsLeft(data.generationsLeft);
       }
     } catch (err: any) {
-      console.error('Error getting social media captions:', err);
-      setAnalysisError(err.message || 'Failed to analyze meme content.');
+      console.error('Social Analysis error:', err);
+      setAnalysisError(`AI analysis failed: ${err.message || 'Unknown error'}. Check your internet connection.`);
     } finally {
       setIsAnalyzing(false);
     }
@@ -603,9 +607,9 @@ export const MemeEditorControls: React.FC<MemeEditorControlsProps> = ({
           {/* Top Text Input */}
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="font-bold text-[#E0E0E0]">TOP CAPTION</label>
+              <label className="font-bold text-slate-800 dark:text-[#E0E0E0]">TOP CAPTION</label>
               {topText && (
-                <button onClick={() => setTopText('')} className="text-[10px] text-stone-500 hover:text-rose-400">
+                <button onClick={() => setTopText('')} className="text-[10px] text-slate-500 hover:text-rose-500">
                   Clear
                 </button>
               )}
@@ -615,16 +619,16 @@ export const MemeEditorControls: React.FC<MemeEditorControlsProps> = ({
               placeholder="Enter top text line..."
               value={topText}
               onChange={(e) => setTopText(e.target.value)}
-              className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3 py-2.5 text-sm text-white placeholder-stone-600 font-impact focus:outline-none focus:border-[#4C9A2A] uppercase"
+              className="w-full bg-slate-50 dark:bg-stone-950 border border-slate-300 dark:border-stone-800 rounded-xl px-3 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-stone-600 font-impact focus:outline-none focus:border-[#4C9A2A] uppercase shadow-inner"
             />
           </div>
 
           {/* Bottom Text Input */}
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="font-bold text-[#E0E0E0]">BOTTOM CAPTION</label>
+              <label className="font-bold text-slate-800 dark:text-[#E0E0E0]">BOTTOM CAPTION</label>
               {bottomText && (
-                <button onClick={() => setBottomText('')} className="text-[10px] text-stone-500 hover:text-rose-400">
+                <button onClick={() => setBottomText('')} className="text-[10px] text-slate-500 hover:text-rose-500">
                   Clear
                 </button>
               )}
@@ -634,7 +638,7 @@ export const MemeEditorControls: React.FC<MemeEditorControlsProps> = ({
               placeholder="Enter bottom text line..."
               value={bottomText}
               onChange={(e) => setBottomText(e.target.value)}
-              className="w-full bg-stone-950 border border-stone-800 rounded-xl px-3 py-2.5 text-sm text-white placeholder-stone-600 font-impact focus:outline-none focus:border-[#4C9A2A] uppercase"
+              className="w-full bg-slate-50 dark:bg-stone-950 border border-slate-300 dark:border-stone-800 rounded-xl px-3 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-stone-600 font-impact focus:outline-none focus:border-[#4C9A2A] uppercase shadow-inner"
             />
           </div>
 
@@ -642,20 +646,20 @@ export const MemeEditorControls: React.FC<MemeEditorControlsProps> = ({
           <div className="grid grid-cols-2 gap-2">
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="font-bold text-stone-400">Font Family</label>
+                <label className="font-bold text-slate-700 dark:text-stone-400">Font Family</label>
                 <span className="text-[10px] text-[#4C9A2A] font-bold">20 Fonts</span>
               </div>
               <select
                 value={fontFamily}
                 onChange={(e) => setFontFamily(e.target.value)}
                 style={{ fontFamily }}
-                className="w-full min-h-[42px] bg-stone-950 border border-stone-800 rounded-lg p-2 text-xs text-white focus:outline-none focus:border-[#4C9A2A] transition-colors cursor-pointer"
+                className="w-full min-h-[42px] bg-slate-50 dark:bg-stone-950 border border-slate-300 dark:border-stone-800 rounded-lg p-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#4C9A2A] transition-colors cursor-pointer"
               >
                 {FONT_FAMILIES.map((f) => (
                   <option
                     key={f.name}
                     value={f.value}
-                    style={{ fontFamily: f.value, backgroundColor: '#18181b', color: '#ffffff' }}
+                    style={{ fontFamily: f.value }}
                   >
                     {f.name}
                   </option>
@@ -664,13 +668,13 @@ export const MemeEditorControls: React.FC<MemeEditorControlsProps> = ({
             </div>
 
             <div>
-              <label className="font-bold text-stone-400 block mb-1">Text Style</label>
+              <label className="font-bold text-slate-700 dark:text-stone-400 block mb-1">Text Style</label>
               <button
                 onClick={() => setIsUppercase(!isUppercase)}
                 className={`w-full min-h-[40px] p-2 rounded-lg border text-xs font-bold transition-all ${
                   isUppercase
-                    ? 'bg-[#FFD700]/20 text-[#FFD700] border-[#FFD700]/40'
-                    : 'bg-stone-950 text-stone-400 border-stone-800'
+                    ? 'bg-[#FFD700]/20 text-amber-700 dark:text-[#FFD700] border-[#FFD700]/40'
+                    : 'bg-slate-50 dark:bg-stone-950 text-slate-600 dark:text-stone-400 border-slate-300 dark:border-stone-800'
                 }`}
               >
                 {isUppercase ? 'ALL CAPS (Meme)' : 'Normal Case'}
@@ -679,9 +683,9 @@ export const MemeEditorControls: React.FC<MemeEditorControlsProps> = ({
           </div>
 
           {/* Color & Stroke Options */}
-          <div className="grid grid-cols-2 gap-2 bg-stone-950 p-3 rounded-xl border border-stone-800">
+          <div className="grid grid-cols-2 gap-2 bg-slate-50 dark:bg-stone-950 p-3 rounded-xl border border-slate-200 dark:border-stone-800">
             <div>
-              <label className="font-bold text-stone-400 block mb-1">Text Color</label>
+              <label className="font-bold text-slate-700 dark:text-stone-400 block mb-1">Text Color</label>
               <div className="flex items-center gap-2">
                 <input
                   type="color"
@@ -689,12 +693,12 @@ export const MemeEditorControls: React.FC<MemeEditorControlsProps> = ({
                   onChange={(e) => setTextColor(e.target.value)}
                   className="w-8 h-8 rounded-lg cursor-pointer bg-transparent border-0"
                 />
-                <span className="font-mono text-stone-300 uppercase text-xs">{textColor}</span>
+                <span className="font-mono text-slate-800 dark:text-stone-300 uppercase text-xs font-bold">{textColor}</span>
               </div>
             </div>
 
             <div>
-              <label className="font-bold text-stone-400 block mb-1">Outline Color</label>
+              <label className="font-bold text-slate-700 dark:text-stone-400 block mb-1">Outline Color</label>
               <div className="flex items-center gap-2">
                 <input
                   type="color"
@@ -702,15 +706,15 @@ export const MemeEditorControls: React.FC<MemeEditorControlsProps> = ({
                   onChange={(e) => setStrokeColor(e.target.value)}
                   className="w-8 h-8 rounded-lg cursor-pointer bg-transparent border-0"
                 />
-                <span className="font-mono text-stone-300 uppercase text-xs">{strokeColor}</span>
+                <span className="font-mono text-slate-800 dark:text-stone-300 uppercase text-xs font-bold">{strokeColor}</span>
               </div>
             </div>
           </div>
 
           {/* Sliders: Size & Stroke */}
-          <div className="space-y-3 bg-stone-950 p-3 rounded-xl border border-stone-800">
+          <div className="space-y-3 bg-slate-50 dark:bg-stone-950 p-3 rounded-xl border border-slate-200 dark:border-stone-800">
             <div>
-              <div className="flex justify-between text-stone-400 font-bold mb-1">
+              <div className="flex justify-between text-slate-700 dark:text-stone-400 font-bold mb-1">
                 <span>Font Size</span>
                 <span>{fontSize}px</span>
               </div>
@@ -725,7 +729,7 @@ export const MemeEditorControls: React.FC<MemeEditorControlsProps> = ({
             </div>
 
             <div>
-              <div className="flex justify-between text-stone-400 font-bold mb-1">
+              <div className="flex justify-between text-slate-700 dark:text-stone-400 font-bold mb-1">
                 <span>Outline Width</span>
                 <span>{strokeWidth}px</span>
               </div>
@@ -743,7 +747,7 @@ export const MemeEditorControls: React.FC<MemeEditorControlsProps> = ({
           {/* Add Custom Movable Text Node */}
           <button
             onClick={handleAddCustomText}
-            className="w-full min-h-[44px] py-2.5 bg-stone-900 hover:bg-stone-800 text-[#9B30FF] rounded-xl font-bold flex items-center justify-center gap-1.5 border border-[#9B30FF]/30 transition-all"
+            className="w-full min-h-[44px] py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-stone-900 dark:hover:bg-stone-800 text-[#9B30FF] rounded-xl font-bold flex items-center justify-center gap-1.5 border border-[#9B30FF]/30 transition-all"
           >
             <Plus className="w-4 h-4" />
             <span>Add Free-Floating Movable Text Box</span>
@@ -752,9 +756,9 @@ export const MemeEditorControls: React.FC<MemeEditorControlsProps> = ({
           {/* List Custom Text Nodes */}
           {customTextNodes.length > 0 && (
             <div className="space-y-2 pt-1">
-              <span className="font-bold text-stone-400">Custom Movable Text Nodes:</span>
+              <span className="font-bold text-slate-700 dark:text-stone-400">Custom Movable Text Nodes:</span>
               {customTextNodes.map((node) => (
-                <div key={node.id} className="flex items-center gap-2 bg-stone-950 p-2 rounded-lg border border-stone-800">
+                <div key={node.id} className="flex items-center gap-2 bg-slate-50 dark:bg-stone-950 p-2 rounded-lg border border-slate-200 dark:border-stone-800">
                   <input
                     type="text"
                     value={node.text}
@@ -764,11 +768,11 @@ export const MemeEditorControls: React.FC<MemeEditorControlsProps> = ({
                         prev.map((t) => (t.id === node.id ? { ...t, text: val } : t))
                       );
                     }}
-                    className="flex-1 bg-stone-900 border border-stone-800 rounded px-2 py-1 text-white font-impact uppercase text-xs"
+                    className="flex-1 bg-white dark:bg-stone-900 border border-slate-300 dark:border-stone-800 rounded px-2 py-1 text-slate-900 dark:text-white font-impact uppercase text-xs"
                   />
                   <button
                     onClick={() => handleRemoveCustomText(node.id)}
-                    className="p-1.5 text-rose-400 hover:bg-rose-500/20 rounded"
+                    className="p-1.5 text-rose-500 hover:bg-rose-500/10 rounded"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -978,11 +982,11 @@ export const MemeEditorControls: React.FC<MemeEditorControlsProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-3 gap-2">
           <button
             id="btn-copy-clipboard"
             onClick={handleCopy}
-            className="min-h-[44px] py-2.5 bg-stone-900 hover:bg-stone-800 text-stone-200 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all border border-stone-800"
+            className="min-h-[44px] py-2.5 bg-stone-900 hover:bg-stone-800 text-stone-200 rounded-xl font-bold text-xs flex items-center justify-center gap-1 transition-all border border-stone-800 touch-target"
           >
             {copiedToast ? (
               <>
@@ -992,15 +996,26 @@ export const MemeEditorControls: React.FC<MemeEditorControlsProps> = ({
             ) : (
               <>
                 <Copy className="w-3.5 h-3.5 text-[#9B30FF]" />
-                <span>Copy to Clipboard</span>
+                <span className="hidden sm:inline">Copy</span>
+                <span className="sm:hidden text-[10px]">Copy</span>
               </>
             )}
           </button>
 
           <button
+            id="btn-native-share"
+            onClick={handleNativeShare}
+            className="min-h-[44px] py-2.5 bg-[#2563EB]/20 hover:bg-[#2563EB]/30 text-blue-400 rounded-xl font-bold text-xs flex items-center justify-center gap-1 transition-all border border-blue-500/40 touch-target"
+          >
+            <Share2 className="w-3.5 h-3.5 text-blue-400" />
+            <span className="hidden sm:inline">Share Meme</span>
+            <span className="sm:hidden text-[10px]">Share</span>
+          </button>
+
+          <button
             id="btn-save-library"
             onClick={handleSave}
-            className="min-h-[44px] py-2.5 bg-stone-900 hover:bg-stone-800 text-stone-200 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all border border-stone-800"
+            className="min-h-[44px] py-2.5 bg-stone-900 hover:bg-stone-800 text-stone-200 rounded-xl font-bold text-xs flex items-center justify-center gap-1 transition-all border border-stone-800 touch-target"
           >
             {savedToast ? (
               <>
@@ -1010,7 +1025,8 @@ export const MemeEditorControls: React.FC<MemeEditorControlsProps> = ({
             ) : (
               <>
                 <Bookmark className="w-3.5 h-3.5 text-[#FFD700]" />
-                <span>Save to Library</span>
+                <span className="hidden sm:inline">Save</span>
+                <span className="sm:hidden text-[10px]">Save</span>
               </>
             )}
           </button>

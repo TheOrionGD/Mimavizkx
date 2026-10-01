@@ -514,12 +514,12 @@ export const MemeCanvas = forwardRef<MemeCanvasRef, MemeCanvasProps>(({
   return (
     <div
       ref={containerRef}
-      className="relative w-full flex items-center justify-center bg-[#1A1A1A] rounded-2xl p-2 sm:p-4 border border-emerald-900/40 shadow-2xl min-h-[320px] sm:min-h-[460px] overflow-hidden group select-none"
+      className="relative w-full flex items-center justify-center bg-slate-100 dark:bg-[#1A1A1A] neu-glass-inset rounded-2xl p-2 sm:p-4 border border-slate-300/80 dark:border-emerald-900/40 shadow-xl min-h-[320px] sm:min-h-[460px] overflow-hidden group select-none"
     >
       {!imageLoaded && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#1A1A1A]/95 text-emerald-400 z-10">
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-white/95 dark:bg-[#1A1A1A]/95 text-[#4C9A2A] z-10">
           <div className="w-9 h-9 border-4 border-[#4C9A2A] border-t-transparent rounded-full animate-spin" />
-          <span className="text-xs font-bold uppercase tracking-wider">Vis Mimematum Engine Loading...</span>
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-emerald-400">Vis Mimematum Engine Loading...</span>
         </div>
       )}
 
