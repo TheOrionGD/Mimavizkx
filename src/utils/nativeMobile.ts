@@ -53,7 +53,7 @@ export const shareNativeMeme = async (
         title,
         text,
         url: urlOrDataUrl,
-        dialogTitle: 'Share Meme via Vis Mimematum',
+        dialogTitle: 'Share Meme via Vis Mimavizkx',
       });
       return true;
     } else if (navigator.share) {

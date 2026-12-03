@@ -1,4 +1,4 @@
-// 100% Pure Client-Side AI Engine for Vis Mimematum
+// 100% Pure Client-Side AI Engine for Vis Mimavizkx
 // Real Gemini 2.0 Flash API + Pollinations AI Image Generation
 
 import { AiSocialAnalysisResponse } from '../types';

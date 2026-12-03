@@ -24,7 +24,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
 
   const [avatarUrl, setAvatarUrl] = useState<string>(() => {
     try {
-      return localStorage.getItem('vis_mimematum_avatar') || appLogo;
+      return localStorage.getItem('mimavizkx_avatar') || appLogo;
     } catch {
       return appLogo;
     }
@@ -44,7 +44,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
       if (result) {
         setAvatarUrl(result);
         try {
-          localStorage.setItem('vis_mimematum_avatar', result);
+          localStorage.setItem('mimavizkx_avatar', result);
         } catch (err) {
           console.error(err);
         }

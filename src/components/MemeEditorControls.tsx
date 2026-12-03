@@ -196,7 +196,7 @@ export const MemeEditorControls: React.FC<MemeEditorControlsProps> = ({
     // 2. Auto Copy Caption & Hashtags
     const textToCopy =
       analysisResult?.captions?.[0]?.caption ||
-      `${topText} ${bottomText} #VisMimematum #AIMeme #Viral`.trim();
+      `${topText} ${bottomText} #Mimavizkx #AIMeme #Viral`.trim();
     if (textToCopy) {
       navigator.clipboard.writeText(textToCopy);
     }
@@ -228,7 +228,7 @@ export const MemeEditorControls: React.FC<MemeEditorControlsProps> = ({
     triggerNativeHaptic('medium');
     const imageToShare = getExportedImage ? getExportedImage() : imageUrl;
     await shareNativeMeme(
-      'Vis Mimematum Meme',
+      'Vis Mimavizkx Meme',
       `Check out this meme: "${topText} ${bottomText}"`,
       imageToShare
     );
@@ -292,7 +292,7 @@ export const MemeEditorControls: React.FC<MemeEditorControlsProps> = ({
         .replace(hookText, '')
         .replace(/#\w+/g, '')
         .trim();
-      setBottomText(cleanBottom.slice(0, 80) || 'VIRAL MIMEMATUM ENERGY');
+      setBottomText(cleanBottom.slice(0, 80) || 'VIRAL MIMAVIZKX ENERGY');
     } else {
       setTopText(captionText.slice(0, 50));
       setBottomText(captionText.slice(50, 100));
@@ -899,8 +899,8 @@ export const MemeEditorControls: React.FC<MemeEditorControlsProps> = ({
           {/* Watermark Toggle */}
           <div className="flex items-center justify-between bg-stone-950 p-3 rounded-xl border border-stone-800">
             <div>
-              <span className="font-bold text-stone-300 block">Vis Mimematum Watermark</span>
-              <span className="text-[10px] text-stone-500">Adds subtle "⚡ Vis Mimematum" badge</span>
+              <span className="font-bold text-stone-300 block">Vis Mimavizkx Watermark</span>
+              <span className="text-[10px] text-stone-500">Adds subtle "⚡ Vis Mimavizkx" badge</span>
             </div>
             <button
               onClick={() => setShowWatermark(!showWatermark)}

@@ -18,7 +18,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onEnter, onStartOnbo
           <div className="relative w-28 h-28 sm:w-36 sm:h-36 rounded-3xl bg-gradient-to-tr from-[#4C9A2A] via-[#FFD700] to-[#9B30FF] p-1 shadow-2xl overflow-hidden mx-auto">
             <img
               src={appLogo}
-              alt="Vis Mimematum Logo"
+              alt="Vis Mimavizkx Logo"
               className="w-full h-full object-cover rounded-[22px]"
             />
           </div>
@@ -28,7 +28,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onEnter, onStartOnbo
         <div className="space-y-3">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#4C9A2A]/15 text-[#4C9A2A] border border-[#4C9A2A]/40 text-xs font-black uppercase tracking-wider">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>VIS MIMEMATUM 2026 ENGINE</span>
+            <span>VIS MIMAVIZKX 2026 ENGINE</span>
           </div>
 
           <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-white">

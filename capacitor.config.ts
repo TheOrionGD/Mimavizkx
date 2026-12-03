@@ -1,8 +1,8 @@
 import { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.vismimematum.app',
-  appName: 'Vis Mimematum',
+  appId: 'com.mimavizkx.app',
+  appName: 'Mimavizkx',
   webDir: 'dist',
   server: {
     androidScheme: 'https',

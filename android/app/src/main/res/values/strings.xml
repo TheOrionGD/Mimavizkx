@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Vis Mimematum</string>
-    <string name="title_activity_main">Vis Mimematum</string>
-    <string name="package_name">com.vismimematum.app</string>
-    <string name="custom_url_scheme">com.vismimematum.app</string>
+    <string name="app_name">Vis Mimavizkx</string>
+    <string name="title_activity_main">Vis Mimavizkx</string>
+    <string name="package_name">com.mimavizkx.app</string>
+    <string name="custom_url_scheme">com.mimavizkx.app</string>
 </resources>

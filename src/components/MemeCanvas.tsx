@@ -57,7 +57,7 @@ export const MemeCanvas = forwardRef<MemeCanvasRef, MemeCanvasProps>(({
     const logo = new Image();
     logo.crossOrigin = 'anonymous';
     logo.onload = () => setLogoObj(logo);
-    logo.src = '/src/assets/images/vis_mimematum_logo_1785508043257.jpg';
+    logo.src = '/src/assets/images/mimavizkx_logo_1785508043257.jpg';
   }, []);
 
   // Dragging state
@@ -409,7 +409,7 @@ export const MemeCanvas = forwardRef<MemeCanvasRef, MemeCanvasProps>(({
         ctx.fillStyle = '#FFD700';
         ctx.shadowColor = 'rgba(0, 0, 0, 0.95)';
         ctx.shadowBlur = 4;
-        ctx.fillText('Vis Mimematum', logoX - 8, logoY + badgeSize / 2);
+        ctx.fillText('Vis Mimavizkx', logoX - 8, logoY + badgeSize / 2);
       } else {
         ctx.font = `bold ${wFontSize}px sans-serif`;
         ctx.textAlign = 'right';
@@ -417,7 +417,7 @@ export const MemeCanvas = forwardRef<MemeCanvasRef, MemeCanvasProps>(({
         ctx.fillStyle = 'rgba(255, 215, 0, 0.9)';
         ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
         ctx.shadowBlur = 4;
-        ctx.fillText('⚡ Vis Mimematum', targetWidth - 16, targetHeight - 12);
+        ctx.fillText('⚡ Vis Mimavizkx', targetWidth - 16, targetHeight - 12);
       }
 
       ctx.restore();
@@ -519,7 +519,7 @@ export const MemeCanvas = forwardRef<MemeCanvasRef, MemeCanvasProps>(({
       {!imageLoaded && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-white/95 dark:bg-[#1A1A1A]/95 text-[#4C9A2A] z-10">
           <div className="w-9 h-9 border-4 border-[#4C9A2A] border-t-transparent rounded-full animate-spin" />
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-emerald-400">Vis Mimematum Engine Loading...</span>
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-emerald-400">Vis Mimavizkx Engine Loading...</span>
         </div>
       )}
 

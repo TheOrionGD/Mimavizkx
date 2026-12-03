@@ -30,7 +30,7 @@ export const POPULAR_TEMPLATES: MemeTemplate[] = [
     name: 'Neon Cyber Choice',
     category: 'Robots & Cyber',
     url: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=800&auto=format&fit=crop&q=80',
-    defaultTop: 'VIS MIMEMATUM STUDIO',
+    defaultTop: 'VIS MIMAVIZKX STUDIO',
     defaultBottom: 'CHOOSING NEON CYBER LOGIC',
   },
   {
@@ -47,7 +47,7 @@ export const POPULAR_TEMPLATES: MemeTemplate[] = [
     category: 'Animals',
     url: 'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=800&auto=format&fit=crop&q=80',
     defaultTop: 'MUCH CODES',
-    defaultBottom: 'VERY VIS MIMEMATUM. WOW.',
+    defaultBottom: 'VERY VIS MIMAVIZKX. WOW.',
   },
   {
     id: 'cyber-matrix-code',

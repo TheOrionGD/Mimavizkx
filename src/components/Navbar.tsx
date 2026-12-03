@@ -31,14 +31,14 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-[#4C9A2A] via-[#FFD700] to-[#9B30FF] p-0.5 shadow-md shadow-[#4C9A2A]/20 group-hover:scale-105 transition-transform overflow-hidden shrink-0">
             <img 
               src={appLogo} 
-              alt="Vis Mimematum Logo" 
+              alt="Vis Mimavizkx Logo" 
               className="w-full h-full object-cover rounded-[9px]" 
             />
           </div>
           <div>
             <div className="flex items-center gap-1.5 sm:gap-2">
               <span className="font-black text-base sm:text-xl tracking-tight text-white group-hover:text-[#4C9A2A] transition-colors">
-                Vis Mimematum
+                Vis Mimavizkx
               </span>
               <span className="hidden sm:inline-block text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider px-1.5 sm:px-2 py-0.5 rounded-full bg-[#4C9A2A]/20 text-[#4C9A2A] border border-[#4C9A2A]/40">
                 PRO ENGINE

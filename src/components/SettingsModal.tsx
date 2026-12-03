@@ -68,8 +68,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <div className="flex items-center gap-2.5">
             <div className="relative w-9 h-9 rounded-xl bg-gradient-to-tr from-[#4C9A2A] via-[#FFD700] to-[#9B30FF] p-0.5 shadow-md shadow-[#4C9A2A]/20 overflow-hidden shrink-0">
               <img
-                src="/src/assets/images/vis_mimematum_logo_1785508043257.jpg"
-                alt="Vis Mimematum Logo"
+                src="/src/assets/images/mimavizkx_logo_1785508043257.jpg"
+                alt="Vis Mimavizkx Logo"
                 className="w-full h-full object-cover rounded-[9px]"
               />
             </div>

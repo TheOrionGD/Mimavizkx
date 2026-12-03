@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace = "com.vismimematum.app"
+    namespace = "com.mimavizkx.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.vismimematum.app"
+        applicationId "com.mimavizkx.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
@@ -22,10 +22,10 @@ android {
     }
     signingConfigs {
         release {
-            storeFile file('vis-mimematum-release-key.jks')
-            storePassword 'Mimematum2026!'
-            keyAlias 'vismimematum'
-            keyPassword 'Mimematum2026!'
+            storeFile file('mimavizkx-release-key.jks')
+            storePassword 'Mimavizkx2026!'
+            keyAlias 'mimavizkx'
+            keyPassword 'Mimavizkx2026!'
         }
     }
     buildTypes {

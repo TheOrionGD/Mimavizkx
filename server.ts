@@ -59,7 +59,7 @@ function getGeminiAI() {
 }
 
 // ----------------------------------------------------
-// API Route: Vis Mimematum Social Media Captions & Aesthetic Matcher
+// API Route: Vis Mimavizkx Social Media Captions & Aesthetic Matcher
 // ----------------------------------------------------
 app.post("/api/social-captions", async (req, res) => {
   const clientId = req.ip || "default-client";
@@ -72,25 +72,25 @@ app.post("/api/social-captions", async (req, res) => {
       isLimitReached: true,
       captions: [
         {
-          caption: "When you craft the ultimate meme and it hits the feed at peak hours 🚀🔥 #MemeLife #VisMimematum #Viral",
+          caption: "When you craft the ultimate meme and it hits the feed at peak hours 🚀🔥 #MemeLife #Mimavizkx #Viral",
           hook: "Peak meme energy achieved! 🚀",
-          hashtags: ["#MemeLife", "#VisMimematum", "#Viral"]
+          hashtags: ["#MemeLife", "#Mimavizkx", "#Viral"]
         },
         {
-          caption: "Me pretending I have everything under control vs reality 🤖✨ #Relatable #AIHumor #VisMimematum",
+          caption: "Me pretending I have everything under control vs reality 🤖✨ #Relatable #AIHumor #Mimavizkx",
           hook: "Calculated error or master stroke? 🤔",
-          hashtags: ["#Relatable", "#AIHumor", "#VisMimematum"]
+          hashtags: ["#Relatable", "#AIHumor", "#Mimavizkx"]
         },
         {
-          caption: "100% human approved, 0% syntax error 💻⚡ #CoderHumor #VisMimematum #Trending",
+          caption: "100% human approved, 0% syntax error 💻⚡ #CoderHumor #Mimavizkx #Trending",
           hook: "Zero bugs detected in this vibe! 💯",
-          hashtags: ["#CoderHumor", "#VisMimematum", "#Trending"]
+          hashtags: ["#CoderHumor", "#Mimavizkx", "#Trending"]
         }
       ],
       colorPalette: {
         textColor: "#FFD700",
         strokeColor: "#1A1A1A",
-        reasoning: "High contrast Pepe Green & Midas Gold aesthetic matching Vis Mimematum"
+        reasoning: "High contrast Pepe Green & Midas Gold aesthetic matching Vis Mimavizkx"
       },
       recommendedFont: {
         fontFamily: "Impact, 'Arial Black', sans-serif",
@@ -133,7 +133,7 @@ app.post("/api/social-captions", async (req, res) => {
       base64Data = image;
     }
 
-    const systemInstruction = `You are Vis Mimematum AI, an elite viral social media strategist, aesthetic colorist, and non-human intelligence meme analyst.
+    const systemInstruction = `You are Vis Mimavizkx AI, an elite viral social media strategist, aesthetic colorist, and non-human intelligence meme analyst.
 ETHICAL MANDATE & HUMAN RIGHTS POLICY:
 You MUST strictly adhere to ethical guidelines and human rights safety rules.
 Do NOT generate or assist with any hate speech, violence, illegal activities, harassment, sexually explicit, or non-consensual content.
@@ -238,19 +238,19 @@ ${context ? `Extra user context: "${context}".` : ""}`;
       generationsLeft: 3,
       captions: [
         {
-          caption: "When the algorithm gives you the perfect meme format 🤖🔥 #VisMimematum #MemeCulture #Viral",
+          caption: "When the algorithm gives you the perfect meme format 🤖🔥 #Mimavizkx #MemeCulture #Viral",
           hook: "Peak internet content right here! 🚀",
-          hashtags: ["#VisMimematum", "#MemeCulture", "#Viral"]
+          hashtags: ["#Mimavizkx", "#MemeCulture", "#Viral"]
         },
         {
-          caption: "Expectation vs Reality in 2026 💻✨ #Relatable #AIHumor #VisMimematum",
+          caption: "Expectation vs Reality in 2026 💻✨ #Relatable #AIHumor #Mimavizkx",
           hook: "Can anyone else relate? 🤔",
-          hashtags: ["#Relatable", "#AIHumor", "#VisMimematum"]
+          hashtags: ["#Relatable", "#AIHumor", "#Mimavizkx"]
         },
         {
-          caption: "Zero bugs, maximum vibes ⚡💯 #TechMeme #VisMimematum #Trending",
+          caption: "Zero bugs, maximum vibes ⚡💯 #TechMeme #Mimavizkx #Trending",
           hook: "Approved by 100% of developers! ☕",
-          hashtags: ["#TechMeme", "#VisMimematum", "#Trending"]
+          hashtags: ["#TechMeme", "#Mimavizkx", "#Trending"]
         }
       ],
       colorPalette: {
@@ -306,7 +306,7 @@ app.post("/api/magic-caption", async (req, res) => {
       base64Data = image;
     }
 
-    const systemInstruction = `You are Vis Mimematum AI, an elite internet meme creator, viral comedy genius, and non-human humor specialist.
+    const systemInstruction = `You are Vis Mimavizkx AI, an elite internet meme creator, viral comedy genius, and non-human humor specialist.
 ETHICAL MANDATE:
 Strictly respect human rights and safety guidelines. Do NOT generate hateful, discriminatory, violent, or harassing content under any circumstances.
 
@@ -476,7 +476,7 @@ async function startServer() {
   }
 
   app.listen(PORT, "0.0.0.0", () => {
-    console.log(`\n🚀 Vis Mimematum Server active & ready!`);
+    console.log(`\n🚀 Vis Mimavizkx Server active & ready!`);
     console.log(`   ➜  Local:   http://localhost:${PORT}/`);
     console.log(`   ➜  Network: http://127.0.0.1:${PORT}/\n`);
   });

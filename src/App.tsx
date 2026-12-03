@@ -114,7 +114,7 @@ export default function App() {
     if (!canvasRef.current) return;
     const dataUrl = canvasRef.current.exportImage('image/png');
     const link = document.createElement('a');
-    link.download = `VisMimematum-Meme-${Date.now()}.png`;
+    link.download = `Mimavizkx-Meme-${Date.now()}.png`;
     link.href = dataUrl;
     link.click();
     triggerToast('Meme exported and downloaded successfully!');

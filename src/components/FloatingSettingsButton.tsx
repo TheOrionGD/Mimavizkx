@@ -36,8 +36,8 @@ export const FloatingSettingsButton: React.FC<FloatingSettingsButtonProps> = ({
         {/* Logo Image Preview */}
         <div className="w-full h-full bg-stone-950 rounded-[14px] overflow-hidden relative">
           <img
-            src="/src/assets/images/vis_mimematum_logo_1785508043257.jpg"
-            alt="Vis Mimematum Icon"
+            src="/src/assets/images/mimavizkx_logo_1785508043257.jpg"
+            alt="Vis Mimavizkx Icon"
             className="w-full h-full object-cover group-hover:scale-105 transition-transform"
           />
         </div>
